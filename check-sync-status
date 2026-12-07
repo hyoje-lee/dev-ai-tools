@@ -21,12 +21,12 @@ CLAUDE_SKILLS="$ROOT/claude-config/home/skills"
 CODEX_SKILLS="$ROOT/codex-config/home/skills"
 SYNC_DOC="$ROOT/docs/skill-sync-status.md"
 
-EXPECTED_IDENTICAL="git-commit-message"
+EXPECTED_IDENTICAL="git-commit-message herdr-core"
 EXPECTED_DIFFERS="handoff load-handoff make-plan review-independently review-pr"
 EXPECTED_REWRITTEN="inspect-session run-loop session-dashboard"
-EXPECTED_CLAUDE_ONLY="draft-prompt"
+EXPECTED_CLAUDE_ONLY="draft-prompt orchestrate-herdr-panes"
 EXPECTED_CODEX_ONLY="prompt-redrafter"
-EXPLICIT_ONLY="draft-prompt handoff load-handoff make-plan review-independently run-loop"
+EXPLICIT_ONLY="draft-prompt orchestrate-herdr-panes handoff load-handoff make-plan review-independently run-loop"
 failures=0
 
 contains_word() {

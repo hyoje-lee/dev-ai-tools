@@ -34,6 +34,8 @@
 | Skill | 차이 유형 | 차이 내용 / 사유 | 검증 | 최종 점검 |
 |---|---|---|---|---|
 | draft-prompt | 단독 (Claude) | 아직 시작하지 않은 작업을 세 가지 중 하나로 바꾼다. 맥락이 없는 쪽에 넘길 자기완결형 프롬프트, 이 세션에서 일하기 전의 요구사항 확인, 기존 프롬프트 개선이다. OpenAI `prompt-redrafter`를 포팅하지 않고 새로 설계했으며, 원본에서는 출력 방식(초안 먼저, 질문 1~3개, 코드 블록, 사실 추가 금지)만 가져왔다. 진행 중인 작업의 인계는 handoff가 맡는다. 명시 호출 전용 | ✅ | 2026-10-29 |
+| herdr-core | 동일 | Claude에 고정된 외부 원본 `d21484342a1431b018f41e753b328ad049983649` (`v0.1.23`)을 그대로 복사한다. 도구 중립적인 hc 진입점이며 자동 호출을 허용한다. 원본 고정·갱신 절차는 각 submodule README에서 관리한다 | ✅ | 2026-12-07 |
+| orchestrate-herdr-panes | 단독 (Claude) | 사용자 지시로 이번 Codex 반영 범위에서 제외했다. Claude 사본만 유지하며 Codex 이식은 수행하지 않는다. 명시 호출 전용 | ✅ | 2026-12-07 |
 | git-commit-message | 동일 | **자기완결형**: 커밋 형식·언어·승인 규칙을 SKILL.md에 직접 인라인(전역 규칙과 의도적 중복 — 독립성 우선). 워크플로·한국어 응답 템플릿 포함, claude/codex byte 동일 | ✅ | 2026-10-21 |
 | handoff | 변환 | 복구 계약과 template 의미는 동일. 도구 명칭("Claude/Codex instance"), 작성자 prefix `claude-handoff-`↔`codex-handoff-`, 전역 경로 `~/.claude`↔`~/.codex`만 변환. 원 세션 없이도 사용자 의도·결정 근거·검증 상태·불확실성·승인 경계·다음 행동을 복구하는 자기완결형 handoff. 원 세션 ID를 적는 문장은 두 사본이 같다(`${CLAUDE_SESSION_ID}`를 쓰고, placeholder로 남으면 `CODEX_THREAD_ID`를 읽는다). 명시 호출 전용 정책은 Claude frontmatter ↔ Codex `agents/openai.yaml`로 변환 | ✅ | 2026-10-21 |
 | inspect-session | 재작성 | 목표·결정·진행 상태를 복원하는 목적과 `locate`·`overview`·`timeline`·`show`·`grep` 명령은 같다. Claude의 projects transcript·실행 중 이름 레지스트리 대신 Codex의 sessions/archived_sessions rollout(JSONL·gzip)과 session_index 제목을 사용한다. Codex 파서는 중복 발화 제거, call_id 기반 도구 결과 연결, 압축·되돌리기 처리를 별도로 구현하며, 이벤트 번호는 원본 줄 번호다. 실행 여부는 로그만으로 단정하지 않는다. 후속 작업은 두 도구 모두 사용자가 이 세션에서 다음 행동을 지시했으면 drift를 보고한 뒤 진행하고, skill만 호출했으면 제안하고 기다린다(2026-11-11 사용자 결정). 이전 세션의 승인은 승계하지 않는다. load-handoff가 원래 세션을 조회할 때 쓸 수 있도록 두 도구 모두 자동 호출을 허용한다(2026-11-11 사용자 결정). overview는 단어 시작의 주석만 제외하고 제어 키워드·접두어·셸 인터프리터·git 전역 옵션을 처리해 git·sync 명령 후보(`pull` 포함)를 찾는다. 조건식을 보존한 전체 셸 호출과 호출 단위 결과를 보여 주며, 목록은 `--ops`(기본 15개)로 `--files`와 별도로 제한한다. 백그라운드 호출은 “백그라운드 실행”으로 표시하며, 개별 명령의 실행·성공은 단정하지 않는다. subagent 보고의 harness 고정 문구 제거는 Claude만 한다(Codex는 `<subagent_notification>`으로 따로 기록) | ✅ | 2026-11-11 |
@@ -50,7 +52,7 @@
 2026-06-23부로 Codex의 작업 규칙을 `home/AGENTS.md`로 통합하고 `home/rules/dev-tools/`를 제거했다. 2026-08-20에는 언어 선택과 한국어 문체의 역할을 분리했다(아래 검증 이력 참고). 따라서 rule/config는 더 이상 도구 간 파일 단위로 짝지어지지 않는다:
 
 - **Claude**: `home/rules/*.md` 개별 작업 규칙 + `home/output-styles/fluent-korean-concise.md` 응답 구성·한국어 문체 (`~/.claude/rules/` auto-load + settings의 output style 선택). `fluent-korean.md`는 상류 대조본으로 남아 있고 활성 스타일이 아니다
-- **Codex**: `home/AGENTS.md`의 언어 선택·작업 규칙 + `home/config.toml`의 `developer_instructions` 한국어 문체 (`~/.codex/rules/`는 지시문으로 로드되지 않음: [agents-md 가이드](https://developers.openai.com/codex/guides/agents-md), [#23788](https://github.com/openai/codex/issues/23788))
+- **Codex**: `home/AGENTS.md`의 언어 선택·작업 규칙 + `home/config.toml`의 `developer_instructions` 한국어 문체. 문체 본문은 `fluent-korean-concise.md`의 "한국어 문장" 절을 기준으로 하고, Codex 전용 부분은 `codex-config/README.md`에 적었다 (`~/.codex/rules/`는 지시문으로 로드되지 않음: [agents-md 가이드](https://developers.openai.com/codex/guides/agents-md), [#23788](https://github.com/openai/codex/issues/23788))
 
 `check-sync-status`는 계속 **skills만** 비교한다. rule/config 내용의 도구 간 정합성은 Codex의 `home/AGENTS.md`·`developer_instructions`와 Claude의 `home/rules/`·output style을 사람이 직접 대조한다.
 
@@ -106,6 +108,21 @@
 2026-07-23에는 `make-plan`·`read-review`·`write-review`의 명시 호출 전용 여부를 description 문구에 의존하지 않고 제품별 정책으로 강제했다. Claude는 `SKILL.md` frontmatter의 `disable-model-invocation: true`, Codex는 `agents/openai.yaml`의 `policy.allow_implicit_invocation: false`를 사용한다.
 
 ## 검증 이력
+
+### 2026-12-07 — Codex 한국어 문체 지침을 fluent-korean-concise 기준으로 교체 (2026-09-09 후속 작업 완료)
+
+- **범위**: `codex-config/home/config.toml`의 `developer_instructions`를 상류 `fluent-korean` 본문에서 Claude `fluent-korean-concise.md`의 "한국어 문장" 절로 교체했다. 2026-09-27 수정(코드 주석 제외 범위, 예시 문구)이 들어간 현재 문구를 기준으로 삼았다. 2026-09-09 항목에 남긴 미완 표시는 이 항목으로 닫는다. Claude 파일은 수정하지 않았다.
+- **Codex 전용 변환**: 기존 범위 설명 문단(출력 언어를 고르지 않음)은 유지했다. `gpt-6.1-sol` 기본 프롬프트에는 `gpt-6-sol`에 없던 Writing style 절이 생겼고, 이 절은 사용자 어조를 따라가라고 한다. 그래서 원본의 "응답 구성 > 어조"에 있던 모방 금지 조항을 "어조" 절로 옮기고, 설명 난이도는 사용자에게 맞춘다는 문장을 붙였다. 2026-09-27 항목의 "GPT-6에는 어조 문장이 없어 그대로 둔다"는 판단은 이 변경으로 대체한다. "답변 전 점검"의 첫 문장 기준은 최종 답변에만 적용하도록 좁혔다.
+- **옮기지 않은 것**: "응답 구성" 절은 계속 Claude 전용이다. 결과 우선, 상태 공유, 최종 답변의 자기완결성은 `gpt-6.1-sol` 기본 프롬프트(84·112·114행)에 이미 있다. 문장·불릿 개수와 소제목 기준은 기본 프롬프트의 "필요한 만큼 설명", "소제목 회피"(66·68행)와 부딪힌다. 실행 전제·부수 동작을 남기라는 정보 선택 조항은 기본 프롬프트에 없어 `home/AGENTS.md`에 추가할 수 있지만, 이번 범위에는 넣지 않았다. `model_verbosity`, `personality` 같은 Codex 설정은 `gpt-6.1-sol`에서의 효과를 확인하지 않아 쓰지 않았다.
+- **확인 방법**: Codex 워커(`gpt-6.1-sol`, medium, read-only)에게 자기 컨텍스트를 관찰하게 했다. 기본 프롬프트 다음에 `developer_instructions`가 별도 developer 메시지로 오고, AGENTS.md는 그 뒤에 user 메시지로 온다고 보고했다. 기본 프롬프트 행 번호는 `~/.codex/models_cache.json`에서 추출한 본문과 대조했다. 세션의 자기 관찰이므로 다른 클라이언트·버전에서도 같은지는 보장하지 않는다.
+
+### 2026-12-07 — orchestrate를 제외한 Claude 변경의 Codex 반영
+
+- **범위**: `local-git`, 지시 파일 작성 규칙, `herdr-core`를 반영했다. 사용자 지시로 `orchestrate-herdr-panes`와 관련 backend·worktree 변경은 제외하고 Claude 단독 항목으로 등록했다. Claude의 작업 중인 파일은 수정하지 않았다.
+- **변환**: `local-git`은 최신 snapshot·clean/stash 차단 동작을 유지하되 Claude의 일반 파일 복사에 관한 주석을 Codex 구조에 맞췄다. Codex README에는 TOML override·런타임 래퍼 재료와 로컬 기록의 관계를 설명하고, snapshot도 commit 승인 대상임을 명시했다. 실제 `local/` 기록 저장소는 초기화하거나 커밋하지 않는다.
+- **규칙**: `home/AGENTS.md`에 코드만으로 알기 어려운 관례·결정의 기록 기준과 상위 CLAUDE.md가 있을 때 연결 파일을 만드는 예외를 반영했다. Claude 전용 permission prompt 설정은 옮기지 않았다.
+- **외부 skill**: `herdr-core`는 Claude와 byte 동일하게 유지하고 동일성 검사 대상으로 등록했다. 원본의 자동 호출 정책을 유지한다.
+- **검증**: `tests/local-git.sh`가 임시 일반 저장소와 submodule에서 초기화·템플릿 제외·지정/기본 메시지 snapshot·변경 없는 재실행·복구·명령 차단·push hook을 검증했다. `check-sync-status`와 diff 공백 검사를 통과했다. `codex-diff-with-home`에서 전역 AGENTS.md 변경과 herdr-core 추가만 확인했으며 실제 홈 동기화는 하지 않았다.
 
 ### 2026-11-18 — Claude 상태 표시줄에 피어 주소와 줄 나눔 추가
 
