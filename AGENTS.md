@@ -11,7 +11,7 @@ Each submodule follows the same broad pattern: **`home/` is the tracked sync inp
 - **[claude-config/](./claude-config)** — `home/` syncs to `~/.claude/`.
 - **[codex-config/](./codex-config)** — `home/skills/` syncs to `~/.agents/skills/`; the rest of `home/` syncs to `~/.codex/`, with `config.toml` merged.
 
-**Machine-specific settings** stay out of tracked sync payloads. Each submodule's `local/` commits only `*.example` templates and ignores real values; Codex also preserves unrelated existing keys in `~/.codex/config.toml` during merge. The application mechanism differs per tool (Claude = settings deep-merge, Codex = TOML config merge plus separate runtime wrapper handling). **Do not port one tool's mechanism onto the other without conversion.**
+**Machine-specific settings** stay out of tracked sync payloads. Each submodule ignores `local/` (real values, optionally with its own machine-local git history) and commits templates in `local.example/`; Codex also preserves unrelated existing keys in `~/.codex/config.toml` during merge. The application mechanism differs per tool (Claude = settings deep-merge, Codex = TOML config merge plus separate runtime wrapper handling). **Do not port one tool's mechanism onto the other without conversion.**
 
 ## Which doc to read for which work
 

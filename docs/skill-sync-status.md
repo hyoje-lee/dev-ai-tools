@@ -109,6 +109,13 @@
 
 ## 검증 이력
 
+### 2026-12-15 — `local/` 이력을 자체 git 저장소로 전환 (양쪽 submodule과 parent)
+
+- **범위**: 두 submodule에서 `local-git` 래퍼와 Codex `tests/local-git.sh`를 지웠다. `local/` 이력은 `local/` 안의 일반 git 저장소로 남기고, 템플릿은 `local.example/`로 옮겼다. 두 `.gitignore`는 `/local/` 한 줄로 바꿨다.
+- **변환**: Claude는 `local/`의 일반 파일을 `~/.claude/`로 복사하므로 `claude-sync-to-home`의 local rsync와 `is_local_excluded`에 `.git`(어느 깊이든)과 최상위 `.gitignore` 제외를 추가했다. 제외 파일만 든 디렉터리가 빈 채로 생겨 멱등성이 깨지지 않도록 local rsync에 `--prune-empty-dirs`를 붙였다. Codex는 `local/`을 복사하지 않으므로 경로와 안내 문구만 고쳤다.
+- **이력 이전**: Claude의 기존 bare 저장소(`<git-dir>/local.git`) 커밋 2개를 `local/.git`으로 가져왔다. 기존 bare 저장소는 지우지 않았다. Codex는 기록 저장소를 초기화한 적이 없어 옮길 이력이 없다.
+- **검증**: Claude `tests/sync-home.sh`에 `local/.git`·중첩 `.git`·`.gitignore`가 dry-run 출력, `~/.claude`, 백업 어디에도 나타나지 않는지 확인하는 단언을 추가했다. 양쪽 `tests/sync-home.sh`와 merge 테스트를 통과했다.
+
 ### 2026-12-07 — Codex 한국어 문체 지침을 fluent-korean-concise 기준으로 교체 (2026-09-09 후속 작업 완료)
 
 - **범위**: `codex-config/home/config.toml`의 `developer_instructions`를 상류 `fluent-korean` 본문에서 Claude `fluent-korean-concise.md`의 "한국어 문장" 절로 교체했다. 2026-09-27 수정(코드 주석 제외 범위, 예시 문구)이 들어간 현재 문구를 기준으로 삼았다. 2026-09-09 항목에 남긴 미완 표시는 이 항목으로 닫는다. Claude 파일은 수정하지 않았다.
