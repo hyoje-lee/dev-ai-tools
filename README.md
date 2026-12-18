@@ -31,6 +31,12 @@ git clone --recurse-submodules <parent-repo-url> dev-ai-tools
 git submodule update --init --recursive
 ```
 
+처음 받은 submodule은 부모가 기록한 커밋에 detached HEAD로 checkout된다. 두 submodule은 안에서 직접 커밋하므로, 클론 직후 한 번 `main` 브랜치를 그 커밋에 맞춰 checkout한다. 이 시점의 로컬 `main`은 원격 최신 커밋을 가리키는 사본일 뿐이라 `-C`로 다시 맞춰도 잃는 작업이 없다. 이미 쓰던 클론에서는 `main`에 push하지 않은 커밋이 있을 수 있으므로 이 명령을 쓰지 않고, `-C` 없이 `git switch main`으로 옮긴다.
+
+```bash
+git submodule foreach 'git switch -C main'
+```
+
 ## 작업 흐름
 
 두 도구 모두 "repo에서 편집 → diff 확인 → 필요 시 홈으로 sync" 흐름을 따른다(도구별 구체 명령은 각 repo의 README 참고). 단, 설정 파일 적용 방식은 다르다: Claude `settings.json`은 JSON deep-merge, Codex `config.toml`은 현재 홈 파일 + repo baseline + local override를 TOML merge한다.
@@ -47,6 +53,15 @@ git submodule update --init --recursive
 ```bash
 git submodule update --remote --merge
 ```
+
+`.gitmodules`에는 두 submodule 모두 `branch = main`과 `update = merge`를 적어 두었다. 그래서 submodule이 `main`에 있으면 `git submodule update`는 detached HEAD로 바꾸지 않고, 부모가 기록한 커밋을 현재 `main`에 merge한다. 다른 머신에서 부모의 새 포인터를 받을 때는 다음 순서를 쓴다.
+
+```bash
+git pull
+git submodule update
+```
+
+`git pull --recurse-submodules`나 `submodule.recurse = true` 설정은 `update = merge`를 무시하고 submodule을 다시 detached HEAD로 만든다. 이렇게 detach됐다면 submodule에서 `git switch main`으로 돌아간 뒤 `git submodule update`를 다시 실행한다.
 
 ## 설계 의도
 

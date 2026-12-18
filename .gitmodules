@@ -1,6 +1,10 @@
 [submodule "claude-config"]
 	path = claude-config
 	url = ../claude-config.git
+	branch = main
+	update = merge
 [submodule "codex-config"]
 	path = codex-config
 	url = ../codex-config.git
+	branch = main
+	update = merge
